@@ -1,0 +1,22 @@
+Appendix A — Symbol Dictionary (Checkers)
+-----------------------------------------
+- piece(p,c): p is a checker piece of color c ∈ {white, black}.
+- type(p)=man | type(p)=king: piece type.
+- square(p,t)=s: at time t, piece p is on square s.
+- diag_forward(c,s,s1): s1 is the forward-diagonal neighbor of s for color c.
+- diag_backward(c,s,s1): s1 is the backward-diagonal neighbor.
+- empty(s,t): square s is empty at time t.
+- occupied_by_enemy(c,s,t): at t, s is occupied by the opponent of color c.
+- capture_jump(c,s_over,s_to): geometric relation: jump over s_over to s_to.
+- path_clear_diag(s,s1,t): diagonal from s to s1 is unobstructed at t.
+- on_board(s): s is a valid board cell.
+- promotion_row(c,s): s is the last rank for color c.
+- promoted(p,t): state predicate marking promotion of p at t.
+- no_possible_takeover(c,t): no legal capture exists for side c at t.
+- must_capture(c,t): global flag indicating that c must capture at t.
+- move_legal(m): m is a legal move.
+- step(p,s,s1,t): quiet move by p from s to s1 at t.
+- jump(p,s_over,s_to,t): capture move by p, jumping over s_over to s_to at t.
+- same_diagonal(s,s1): s and s1 are on the same diagonal.
+- diagonal_coordinate_diff_equal(s,s1): helper relation for diagonality.
+- connects_as_diagonal_step(s,s_over,s_to,c): helper chain for a capture by man.

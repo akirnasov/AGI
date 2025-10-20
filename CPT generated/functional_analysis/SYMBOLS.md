@@ -1,0 +1,20 @@
+Appendix B — Symbol Dictionary (Functional Analysis)
+----------------------------------------------------
+- normed_space(X,normX): X is a normed linear space with norm function normX(·).
+- banach_space(X,normX): X is complete in the metric induced by normX.
+- linear(T,X,Y): linear map T: X → Y.
+- bounded(T): there exists M ≥ 0 s.t. ∀x∈X, ||T x|| ≤ M ||x||.
+- continuous_at_zero(T): ∀ε>0 ∃δ>0 ∀x (||x||<δ ⇒ ||T x||<ε).
+- operator_norm(T,M): upper bound M ≥ ||T||; used as a certificate.
+- compose(T,S,U,V): composition T∘S: U→V is well-typed.
+- metric_space(X,d), complete(X,d): metric and completeness (used by Banach FPT).
+- contraction(f,X,d,q): ∀x,y, d(fx,fy) ≤ q d(x,y) with q∈(0,1).
+- fixed_point(f,x): f(x)=x.
+- finite_dimensional(X): dimension of X is finite.
+- unit_ball(X,B): B={x∈X: ||x||≤1}.
+- compact_set(X,B): set B is compact in X.
+- dual_space(X,Xs): Xs=X* is the topological dual.
+- linear_functional(f,X): f∈X*.
+- dual_norm(f,a): a=||f||=sup_{||x||≤1}|f(x)|.
+- in_space(x,X): x∈X.
+- normX(x), normY(y): overloaded symbolic norm evaluators (meta-notation).n

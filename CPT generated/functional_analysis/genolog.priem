@@ -1,0 +1,122 @@
+# =============================
+# Genolog Priems: Functional Analysis
+# =============================
+SYMBOLS:
+  normed_space(X,normX)              # X is a normed linear space with norm function normX(·)
+  banach_space(X,normX)              # Complete normed space
+  linear(T,X,Y)                      # T: X -> Y is linear
+  bounded(T)                         # T is bounded
+  continuous_at_zero(T)              # continuity of T at 0 (in normed spaces)
+  operator_norm(T,M)                 # ||T|| <= M
+  compose(T,S,U,V)                   # composition T∘S: U->V
+  contraction(f,X,d,q)               # f: X->X is a contraction with constant q in (0,1)
+  metric_space(X,d)                  # metric space
+  fixed_point(f,x)                   # f(x)=x
+  finite_dimensional(X)              # finite-dimensional space
+  compact_set(X,S)                   # subset S of X is compact
+  closed_and_bounded(X,S)            # S is closed and bounded in X
+  unit_ball(X,B)                     # B is the closed unit ball in X
+  dual_space(X,Xstar)                # X* is the dual of X
+  linear_functional(f,X)             # f ∈ X*
+  dual_norm(f,a)                     # ||f|| = a
+
+PRIEM functional/bounded_if_continuous_at_zero:
+  Title: derivation
+  Theorem:
+    ∀ X Y T normX normY (
+      normed_space(X,normX) & normed_space(Y,normY) & linear(T,X,Y) &
+      continuous_at_zero(T)
+      → bounded(T)
+    )
+  Filters:
+    - task_type=implication
+    - goal: bounded(T)
+  Pointers:
+    - output_control: bounded(T)
+  Normalizers: [ ]
+  Trigger_Level: 2
+
+PRIEM functional/continuous_if_bounded:
+  Title: derivation
+  Theorem:
+    ∀ X Y T normX normY (
+      normed_space(X,normX) & normed_space(Y,normY) & linear(T,X,Y) &
+      bounded(T)
+      → continuous_at_zero(T)
+    )
+  Filters:
+    - task_type=implication
+  Pointers:
+    - output_control: continuous_at_zero(T)
+  Normalizers: [ ]
+  Trigger_Level: 2
+
+PRIEM functional/operator_norm_inequality:
+  Title: derivation
+  Theorem:
+    ∀ X Y T M (
+      bounded(T) & operator_norm(T,M) →
+      ∀ x ( in_space(x,X) → normY(T(x)) ≤ M * normX(x) )
+    )
+  Filters:
+    - task_type=estimation
+  Pointers:
+    - output_control: operator_norm(T,M)
+  Normalizers: [ ]
+  Trigger_Level: 3
+
+PRIEM functional/norm_submultiplicative:
+  Title: derivation
+  Theorem:
+    ∀ U V W S T M N (
+      linear(S,U,V) & linear(T,V,W) & operator_norm(S,M) & operator_norm(T,N) &
+      compose(T,S,U,W)
+      → operator_norm(T∘S, M*N)
+    )
+  Filters:
+    - task_type=algebraic
+  Pointers:
+    - output_control: operator_norm(T∘S, M*N)
+  Normalizers: [ ]
+  Trigger_Level: 3
+
+PRIEM functional/banach_fixed_point:
+  Title: existence_uniqueness
+  Theorem:
+    ∀ X d f q (
+      metric_space(X,d) & contraction(f,X,d,q) & 0<q & q<1 & complete(X,d)
+      → ∃! x ( fixed_point(f,x) )
+    )
+  Filters:
+    - task_type=existence
+  Pointers:
+    - witness: fixed_point(f,·)
+  Normalizers: [ ]
+  Trigger_Level: 3
+
+PRIEM functional/finite_dim_compact_unit_ball:
+  Title: characterization
+  Theorem:
+    ∀ X B (
+      finite_dimensional(X) & unit_ball(X,B) → compact_set(X,B)
+    )
+  Filters:
+    - task_type=characterization
+  Pointers:
+    - output_control: compact_set(X,B)
+  Normalizers: [ ]
+  Trigger_Level: 2
+
+PRIEM functional/dual_norm_definition:
+  Title: definition
+  Theorem:
+    ∀ X Xs f a (
+      dual_space(X,Xs) & linear_functional(f,X) & dual_norm(f,a)
+      ↔ a = sup_{x: in_space(x,X) & (normX(x) ≤ 1)} | f(x) |
+    )
+  Filters:
+    - task_type=definition
+  Pointers:
+    - output_control: dual_norm(f,a)
+  Normalizers: [ ]
+  Trigger_Level: 1

@@ -1,0 +1,121 @@
+# =============================
+# Genolog Priems: TRIZ
+# =============================
+# We encode TRIZ operators as logical priems. These are not mathematical theorems,
+# but rule-schemas that control the flow of inventive problem solving.
+
+SYMBOLS:
+  system(S)                                  # engineering system
+  useful_function(S,F)                       # target function F in S
+  harm(S,H)                                  # harmful effect H in S
+  resource(S,R)                              # available resource R in S (internal/external)
+  IFR(S,ifrid)                               # ideal final result descriptor
+  technical_contradiction(S,p_i,p_j)         # improve parameter p_i worsens parameter p_j
+  physical_contradiction(S,P)                # parameter P must be high and low simultaneously
+  separation_in_time(S,P)                    # separation principle
+  separation_in_space(S,P)
+  separation_on_condition(S,P)
+  introduce_mediator(S,M)                    # Su-Field (substance-field) mediator
+  use_physical_effect(S,E)                   # mapped to a library of effects
+  candidate_resolution(S,Op)                 # operator Op is a candidate direction
+  selected_resolution(S,Op)                  # chosen direction
+  contradiction_matrix(p_i,p_j,principle)    # Altshuller matrix mapping to principles
+  inventive_principle(principle)             # one of 40 inventive principles
+  vepol_model(S,Model)                       # substance-field model
+  build_vepol(S,Model)                       # construct model
+  resource_value(R,score)                    # scoring for resource search
+  rank_top_k(list,k,out)                     # take top-k elements
+
+PRIEM triz/contradiction_to_principle:
+  Title: mapping
+  Theorem:
+    ∀ S p_i p_j P (
+      system(S) & technical_contradiction(S,p_i,p_j) &
+      contradiction_matrix(p_i,p_j,P) & inventive_principle(P)
+      → candidate_resolution(S, P)
+    )
+  Filters:
+    - task_type=design
+  Pointers:
+    - output_control: candidate_resolution(S,·)
+  Normalizers: [ ]
+  Trigger_Level: 2
+
+PRIEM triz/separation_strategies:
+  Title: mapping
+  Theorem:
+    ∀ S P (
+      system(S) & physical_contradiction(S,P)
+      → candidate_resolution(S, separation_in_time(S,P))
+    ) ∧
+    ∀ S P (
+      system(S) & physical_contradiction(S,P)
+      → candidate_resolution(S, separation_in_space(S,P))
+    ) ∧
+    ∀ S P (
+      system(S) & physical_contradiction(S,P)
+      → candidate_resolution(S, separation_on_condition(S,P))
+    )
+  Filters:
+    - task_type=design
+  Pointers:
+    - output_control: candidate_resolution(S,·)
+  Normalizers: [ ]
+  Trigger_Level: 2
+
+PRIEM triz/su_field_mediator:
+  Title: synthesis
+  Theorem:
+    ∀ S H M (
+      system(S) & harm(S,H) & build_vepol(S,M) & vepol_model(S,M)
+      → candidate_resolution(S, introduce_mediator(S,M))
+    )
+  Filters:
+    - task_type=design
+  Pointers:
+    - output_control: candidate_resolution(S, introduce_mediator(S,·))
+  Normalizers: [ ]
+  Trigger_Level: 3
+
+PRIEM triz/physical_effect_library:
+  Title: mapping
+  Theorem:
+    ∀ S F E (
+      system(S) & useful_function(S,F) & feasible_effect_for(F,E)
+      → candidate_resolution(S, use_physical_effect(S,E))
+    )
+  Filters:
+    - task_type=design
+  Pointers:
+    - output_control: candidate_resolution(S, use_physical_effect(S,·))
+  Normalizers: [ ]
+  Trigger_Level: 2
+
+PRIEM triz/IFR_bias:
+  Title: control
+  Theorem:
+    ∀ S ifrid (
+      system(S) & IFR(S,ifrid)
+      → prefer(candidate_resolution(S,Op)) by IFR_distance(Op,ifrid)
+    )
+  Filters:
+    - task_type=control
+  Pointers:
+    - preference: IFR_distance(Op,ifrid)
+  Normalizers: [ ]
+  Trigger_Level: 1
+
+PRIEM triz/resource_search_and_rank:
+  Title: control
+  Theorem:
+    ∀ S K L (
+      system(S) & (∃ R score (resource(S,R) & resource_value(R,score))) &
+      collect_all(R,score,S,L) & rank_top_k(L,K,Top)
+      → candidate_resolution(S, use_top_resources(Top))
+    )
+  Filters:
+    - task_type=analysis
+  Pointers:
+    - output_control: candidate_resolution(S, use_top_resources(·))
+  Normalizers: [ ]
+  Trigger_Level: 1

@@ -1,0 +1,18 @@
+Appendix C — Symbol Dictionary (TRIZ)
+-------------------------------------
+- system(S): the engineered system under consideration.
+- useful_function(S,F): target function F that S must deliver.
+- harm(S,H): harmful effect H observed in S.
+- resource(S,R): internal/external resource available to S.
+- IFR(S,ifrid): descriptor of the Ideal Final Result for S.
+- technical_contradiction(S,p_i,p_j): improving parameter p_i worsens p_j.
+- physical_contradiction(S,P): parameter P must be both high and low.
+- contradiction_matrix(p_i,p_j,principle): Altshuller matrix mapping.
+- inventive_principle(principle): one of the 40 principles.
+- separation_in_time/space/on_condition(S,P): separation strategies.
+- vepol_model(S,Model), build_vepol(S,Model): Su-Field modeling.
+- use_physical_effect(S,E): apply physical/chemical/geometric effect E.
+- candidate_resolution(S,Op): generated candidate direction.
+- selected_resolution(S,Op): chosen direction after control.
+- IFR_distance(Op,ifrid): ordering score preferring more ideal solutions.
+- resource_value(R,score), rank_top_k(list,k,out): resource search and ranking.

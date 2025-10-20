@@ -1,0 +1,63 @@
+# depslib dependency file v1.0
+1589388506 source:e:\logsyst\arifm96.cpp
+	<windows.h>
+	<stdlib.h>
+
+1590337578 source:e:\logsyst\icon.rc
+
+1615305908 source:e:\logsyst\logsyst.cpp
+	<windows.h>
+	<windowsx.h>
+	<math.h>
+	<stdlib.h>
+	<stdio.h>
+	"tlhelp32.h"
+
+1589388506 source:e:\logsyst\polinom.cpp
+	<windows.h>
+	<stdlib.h>
+	<math.h>
+
+1590078047 source:e:\logsyst\shahmati.cpp
+	<windows.h>
+
+1615481691 source:e:\logsyst\vichprog.cpp
+	<windows.h>
+	<stdlib.h>
+	<math.h>
+
+1615126994 source:e:\logsyst\risunok.cpp
+	<windows.h>
+	<math.h>
+
+1589388508 source:f:\logsyst\arifm96.cpp
+	<windows.h>
+	<stdlib.h>
+
+1590337578 source:f:\logsyst\icon.rc
+
+1730210984 source:f:\logsyst\logsyst.cpp
+	<windows.h>
+	<windowsx.h>
+	<math.h>
+	<stdlib.h>
+	<stdio.h>
+	"tlhelp32.h"
+
+1589388508 source:f:\logsyst\polinom.cpp
+	<windows.h>
+	<stdlib.h>
+	<math.h>
+
+1706025986 source:f:\logsyst\risunok.cpp
+	<windows.h>
+	<math.h>
+
+1590078048 source:f:\logsyst\shahmati.cpp
+	<windows.h>
+
+1616170740 source:f:\logsyst\vichprog.cpp
+	<windows.h>
+	<stdlib.h>
+	<math.h>
+

@@ -1,0 +1,153 @@
+# =============================
+# Genolog Priems: Checkers
+# =============================
+# Notes:
+# - All predicate/function symbols are in English.
+# - Field headings follow the Genolog convention.
+# - This file is declarative; a Genolog compiler should lower this into LOS rules.
+
+SYMBOLS:
+  piece(p,c)                      # p is a piece of color c
+  type(p)=man | type(p)=king
+  square(p,t)=s                   # at time t, piece p is on square s
+  diag_forward(c,s,s1)            # s1 is a forward-diagonal neighbor of s for color c
+  diag_backward(c,s,s1)           # s1 is a backward-diagonal neighbor of s for color c
+  empty(s,t)                      # square s is empty at time t
+  occupied_by_enemy(c,s,t)        # at time t, s is occupied by the opposite color
+  capture_jump(c,s_over,s_to)     # s_over is the enemy square to jump over; s_to is landing square
+  no_possible_takeover(c,t)       # at time t, the side c has no mandatory capture
+  move_legal(m)                   # move m is legal
+  step(p,s,s1,t)                  # quiet step from s to s1 at time t by p
+  jump(p,s_over,s_to,t)           # capture jump by p at time t
+  promotion_row(c,s)              # s lies on the last rank for color c
+  promoted(p,t)                   # p becomes king at time t
+  path_clear_diag(s,s1,t)         # open diagonal (used by kings)
+  on_board(s)                     # s is a board square
+  same_color(c1,c2)               # color equality
+  opponent(c1,c2)                 # color opposition
+  must_capture(c,t)               # global constraint flag
+
+PRIEM checkers/quiet_man_step:
+  Title: derivation
+  Theorem:
+    ∀ p c s s1 t (
+      piece(p,c) & type(p)=man & square(p,t)=s &
+      diag_forward(c,s,s1) & empty(s1,t) &
+      no_possible_takeover(c,t)
+      → move_legal( step(p,s,s1,t) )
+    )
+  Filters:
+    - task_type=descriptive
+    - global_control: no_possible_takeover(c,t)
+  Pointers:
+    - output_control: move_legal( step(·) )
+    - identify: { node: square(p,t), as: s }
+  Normalizers:
+    - board_norm
+  Trigger_Level: 2
+
+PRIEM checkers/mandatory_capture_flag:
+  Title: global_guard
+  Theorem:
+    ∀ c t ( (∃ p s s_over s_to (
+              piece(p,c) & square(p,t)=s &
+              occupied_by_enemy(c,s_over,t) &
+              capture_jump(c,s_over,s_to) & empty(s_to,t)
+            )) → must_capture(c,t) )
+  Filters:
+    - task_type=analysis
+  Pointers:
+    - flag_out: must_capture(c,t)
+  Normalizers:
+    - board_norm
+  Trigger_Level: 1
+
+PRIEM checkers/man_single_capture:
+  Title: derivation
+  Theorem:
+    ∀ p c s s_over s_to t (
+      piece(p,c) & type(p)=man & square(p,t)=s &
+      occupied_by_enemy(c,s_over,t) & capture_jump(c,s_over,s_to) & on_board(s_to) &
+      empty(s_to,t) &
+      connects_as_diagonal_step(s,s_over,s_to,c)
+      → move_legal( jump(p,s_over,s_to,t) )
+    )
+  Filters:
+    - task_type=descriptive
+  Pointers:
+    - output_control: move_legal( jump(·) )
+  Normalizers:
+    - board_norm
+  Trigger_Level: 2
+
+PRIEM checkers/king_quiet_step:
+  Title: derivation
+  Theorem:
+    ∀ p c s s1 t (
+      piece(p,c) & type(p)=king & square(p,t)=s & on_board(s1) &
+      same_diagonal(s,s1) & path_clear_diag(s,s1,t) &
+      no_possible_takeover(c,t)
+      → move_legal( step(p,s,s1,t) )
+    )
+  Filters:
+    - task_type=descriptive
+    - global_control: no_possible_takeover(c,t)
+  Pointers:
+    - output_control: move_legal( step(·) )
+  Normalizers:
+    - board_norm
+  Trigger_Level: 2
+
+PRIEM checkers/promotion_after_step:
+  Title: state_transition
+  Theorem:
+    ∀ p c s s1 t (
+      piece(p,c) & type(p)=man & square(p,t)=s &
+      diag_forward(c,s,s1) & promotion_row(c,s1)
+      → promoted(p,t+1)
+    )
+  Filters:
+    - task_type=state_update
+  Pointers:
+    - state_out: promoted(p,t+1)
+  Normalizers:
+    - board_norm
+  Trigger_Level: 3
+
+PRIEM checkers/no_possible_takeover_definition:
+  Title: global_rule
+  Theorem:
+    ∀ c t (
+      (¬ must_capture(c,t)) ↔ no_possible_takeover(c,t)
+    )
+  Filters:
+    - task_type=analysis
+  Pointers:
+    - flag_out: no_possible_takeover(c,t)
+  Normalizers:
+    - board_norm
+  Trigger_Level: 1
+
+# Helper structural priems (skeletal) -------------------------
+
+PRIEM checkers/connects_as_diagonal_step:
+  Title: helper
+  Theorem:
+    ∀ s s_over s_to c (
+      connects_as_diagonal_step(s,s_over,s_to,c) ←
+      diag_forward(c,s,s_over) & diag_forward(c,s_over,s_to)
+    )
+  Filters: [ ]
+  Pointers: [ ]
+  Normalizers: [ ]
+  Trigger_Level: 1
+
+PRIEM checkers/same_diagonal_relation:
+  Title: helper
+  Theorem:
+    ∀ s s1 ( same_diagonal(s,s1) ← on_board(s) & on_board(s1) &
+             diagonal_coordinate_diff_equal(s,s1) )
+  Filters: [ ]
+  Pointers: [ ]
+  Normalizers: [ ]
+  Trigger_Level: 1
